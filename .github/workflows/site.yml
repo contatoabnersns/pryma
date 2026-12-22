@@ -1,14 +1,16 @@
-# Sobe um .zip neste repositório e o site é atualizado sozinho.
+# Sobe um .zip ou muda algo em ajustes, e o site é atualizado sozinho.
 name: Site
 on:
   push:
     branches: [main]
-    paths: ['*.zip']
+    paths: ['*.zip', 'ajustes/**', '.github/workflows/site.yml']
   workflow_dispatch:
 permissions:
   contents: read
   pages: write
   id-token: write
+concurrency:
+  group: site
 jobs:
   site:
     runs-on: ubuntu-latest
@@ -23,6 +25,8 @@ jobs:
           f=$(git diff --name-only --diff-filter=AM HEAD^ HEAD -- '*.zip' | tail -1)
           [ -n "$f" ] || f=$(ls *.zip | tail -1)
           mkdir _site && unzip -q "$f" -d _site && test -f _site/index.html
+          python3 ajustes/ajusta.py _site
+          sed -i -E "s/src=\"(\w+)\.js\"/src=\"\1.js?v=${GITHUB_SHA::8}\"/g" _site/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
