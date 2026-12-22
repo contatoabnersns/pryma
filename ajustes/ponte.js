@@ -7,6 +7,14 @@ const PLANILHA = '{PLANILHA}';
 const AGENDA = 'MENTORIA'; // nome da agenda; se não existir, usa a principal
 const FUSO = 'America/Sao_Paulo';
 
+// Página de agendamento: dias (0 é domingo) e horários oferecidos.
+const HORARIOS = { 2: ['15:00', '16:00', '17:00'], 3: ['15:00', '16:00', '17:00'], 4: ['15:00', '16:00', '17:00'] };
+const DURACAO = 60;       // minutos
+const ANTECEDENCIA = 24;  // horas, no mínimo
+const ATE = 60;           // dias, no máximo
+// Estas agendas não fecham horário. Qualquer evento "ocupado" nas outras fecha.
+const NAO_FECHA = ['LIFE', 'ALIMENTAÇÃO'];
+
 const REGISTRO = 'E-mails';
 const ASSUNTO = 'Recebi suas respostas, {nome}';
 const TEXTO = [
@@ -44,7 +52,7 @@ function verificar() {
     const lista = rpc_('agenda_ponte', { segredo: segredo_(), feitos: [] });
     if (lista === null) return;
     const erros = [];
-    [obrigado_, painel_, () => agenda_(lista)].forEach(f => { try { f(); } catch (e) { erros.push(e.message); } });
+    [obrigado_, painel_, () => agenda_(lista), reservas_].forEach(f => { try { f(); } catch (e) { erros.push(e.message); } });
     if (erros.length) throw new Error(erros.join(' | '));
   } finally { trava.releaseLock(); }
 }
@@ -100,7 +108,7 @@ function agenda_(lista) {
       if (fim < new Date()) continue;
       const sig = d => JSON.stringify([d.data, d.hora, Number(d.duracao) || 60, e.tipo, e.local, e.convidar, e.nome, e.email]);
       const ev = ag.evento ? pega_(ag.cal || cal, ag.evento) : null;
-      if (ag.sig === sig(e)) {
+      if (ag.sig === sig(e) || (ag.reserva && !ag.sig)) {
         if (!ev || ev.status === 'cancelled') { feitos.push({ id: e.id, sig: 'cancelado', novo: { status: 'Cancelado' } }); continue; }
         const resposta = resposta_(ev, e.email);
         let novo;
@@ -108,7 +116,7 @@ function agenda_(lista) {
           const a = new Date(ev.start.dateTime), b = new Date(ev.end.dateTime);
           if (+a !== +ini || +b !== +fim) novo = { data: Utilities.formatDate(a, FUSO, 'yyyy-MM-dd'), hora: Utilities.formatDate(a, FUSO, 'HH:mm'), duracao: Math.round((b - a) / 6e4) };
         }
-        if (novo || resposta !== (ag.resposta || '') || (ev.hangoutLink || '') !== (ag.meet || ''))
+        if (novo || !ag.sig || resposta !== (ag.resposta || '') || (ev.hangoutLink || '') !== (ag.meet || ''))
           feitos.push(Object.assign({}, ag, { id: e.id, resposta, meet: ev.hangoutLink || '', data: novo ? novo.data : e.data, hora: novo ? novo.hora : e.hora, sig: sig(novo || e) }, novo ? { novo } : {}));
         continue;
       }
@@ -138,6 +146,83 @@ function agenda_(lista) {
     }
   }
   if (feitos.length) rpc_('agenda_ponte', { segredo: segredo_(), feitos });
+}
+
+// Página de agendamento: devolve os horários livres.
+function doGet() {
+  try { return json_({ duracao: DURACAO, livres: livres_() }); } catch (e) { console.error(e); return json_({ erro: 'falha' }); }
+}
+
+// Página de agendamento: marca o horário, cria o Meet e manda o convite.
+function doPost(e) {
+  const trava = LockService.getScriptLock();
+  let ok = false;
+  try {
+    const p = JSON.parse(String(e.postData.contents).slice(0, 2000));
+    const nome = String(p.nome || '').replace(/\s+/g, ' ').trim(), email = String(p.email || '').trim().toLowerCase();
+    if (p.site || !/^[\p{L}\p{M}' .-]{2,60}$/u.test(nome)) return json_({ erro: 'nome' });
+    if (!email_(email) || email.length > 120) return json_({ erro: 'email' });
+    if (!trava.tryLock(20000)) return json_({ erro: 'falha' });
+    ok = true;
+    const inicio = String(p.inicio || '');
+    if (!livres_().includes(inicio)) return json_({ erro: 'ocupado' });
+    const cal = agendaId_(), marcados = marcados_(cal);
+    if (marcados.filter(x => dono_(x).email === email).length >= 2) return json_({ erro: 'limite' });
+    if (marcados.filter(x => new Date() - new Date(x.created) < 36e5).length >= 10) return json_({ erro: 'falha' });
+    const ini = new Date(inicio), fim = new Date(ini.getTime() + DURACAO * 6e4);
+    const r = Calendar.Events.insert({
+      summary: 'Encontro PRYMA: Abner e ' + nome, description: 'Encontro da mentoria PRYMA.',
+      start: { dateTime: ini.toISOString(), timeZone: FUSO }, end: { dateTime: fim.toISOString(), timeZone: FUSO },
+      attendees: [{ email, displayName: nome, responseStatus: 'accepted' }],
+      conferenceData: { createRequest: { requestId: Utilities.getUuid(), conferenceSolutionKey: { type: 'hangoutsMeet' } } },
+      extendedProperties: { private: { pryma: 'reserva', nome, email } },
+      reminders: { useDefault: false, overrides: [{ method: 'popup', minutes: 60 }, { method: 'popup', minutes: 1440 }] }
+    }, cal, { sendUpdates: 'all', conferenceDataVersion: 1 });
+    try { reservas_(); } catch (x) { console.error(x); } // se falhar, entra no painel na próxima verificação
+    return json_({ ok: true, inicio, meet: r.hangoutLink || '' });
+  } catch (x) {
+    console.error(x);
+    return json_({ erro: 'falha' });
+  } finally { if (ok) trava.releaseLock(); }
+}
+
+function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+
+function livres_() {
+  const agora = Date.now(), de = agora + ANTECEDENCIA * 36e5, ate = agora + ATE * 864e5, L = [];
+  for (let t = de - 864e5; t <= ate; t += 864e5) {
+    const dia = Utilities.formatDate(new Date(t), FUSO, 'yyyy-MM-dd');
+    (HORARIOS[new Date(dia + 'T12:00:00Z').getUTCDay()] || []).forEach(h => {
+      const i = dia + 'T' + h + ':00-03:00', x = +new Date(i);
+      if (x >= de && x <= ate) L.push([i, x, x + DURACAO * 6e4]);
+    });
+  }
+  const items = (Calendar.CalendarList.list({ minAccessRole: 'writer' }).items || [])
+    .filter(c => !NAO_FECHA.includes(String(c.summaryOverride || c.summary).trim().toUpperCase())).map(c => ({ id: c.id }));
+  const f = Calendar.Freebusy.query({ timeMin: new Date(agora).toISOString(), timeMax: new Date(ate + 864e5).toISOString(), timeZone: FUSO, items }).calendars;
+  const cheio = [];
+  Object.keys(f).forEach(k => {
+    if (f[k].errors) throw new Error('Não consegui ler uma agenda: ' + k);
+    (f[k].busy || []).forEach(b => cheio.push([+new Date(b.start), +new Date(b.end)]));
+  });
+  return L.filter(([, a, b]) => !cheio.some(([c, d]) => a < d && b > c)).map(x => x[0]);
+}
+
+function marcados_(cal) {
+  return Calendar.Events.list(cal, { privateExtendedProperty: 'pryma=reserva', timeMin: new Date().toISOString(), singleEvents: true, maxResults: 250 }).items || [];
+}
+
+function dono_(ev) { return ((ev.extendedProperties || {}).private) || {}; }
+
+// Leva para o painel quem marcou pela página.
+function reservas_() {
+  const cal = agendaId_();
+  const lista = marcados_(cal).filter(x => x.start.dateTime).map(x => {
+    const a = new Date(x.start.dateTime), b = new Date(x.end.dateTime), d = dono_(x);
+    return { evento: x.id, cal, link: x.htmlLink, meet: x.hangoutLink || '', nome: d.nome || '', email: d.email || '', resposta: resposta_(x, d.email),
+      data: Utilities.formatDate(a, FUSO, 'yyyy-MM-dd'), hora: Utilities.formatDate(a, FUSO, 'HH:mm'), duracao: Math.round((b - a) / 6e4) };
+  });
+  rpc_('reservas_ponte', { segredo: segredo_(), lista });
 }
 
 function resposta_(ev, email) {
