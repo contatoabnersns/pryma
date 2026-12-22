@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marque seu encontro | PRYMA Academy</title>
+<meta name="description" content="60 minutos por vídeo com o Abner. Escolha o dia e o horário.">
+<meta property="og:title" content="Marque seu encontro com o Abner">
+<meta property="og:description" content="60 minutos por vídeo. Escolha o dia e o horário.">
+<meta property="og:image" content="https://contatoabnersns.github.io/pryma/icone_512.png">
+<meta property="og:url" content="https://contatoabnersns.github.io/pryma/agendar/">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#4a0d18">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-{TRAVA}'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="../icone_192.png">
+<link rel="apple-touch-icon" href="../icone_180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..800&display=swap" rel="stylesheet">
+<style>
+:root{--manteiga:#f2dda4;--cafe:#26130b;--marrom:#6b4f3f;--laranja:#f2542d;--bordo:#4a0d18;--linha:#e3d2ab;color-scheme:light}
+*{box-sizing:border-box;margin:0;min-width:0}
+body{background:var(--manteiga);color:var(--cafe);font:500 17px/1.5 Archivo,"Helvetica Neue",Arial,sans-serif;-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--laranja);outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);min-height:100vh;min-height:100dvh}
+.capa{background:var(--bordo);color:var(--manteiga);position:relative;overflow:hidden;padding:clamp(28px,4vw,56px);display:flex;flex-direction:column;gap:28px}
+.capa>*{position:relative}
+.capa .traco{position:absolute;right:-16%;bottom:-13%;height:70%;fill:#651523}
+.marca{font-weight:800;font-size:22px;letter-spacing:-.04em;line-height:1}
+h1{font-size:clamp(42px,5.4vw,84px);font-weight:800;letter-spacing:-.055em;line-height:.93;text-wrap:balance;margin-top:clamp(20px,9vh,110px)}
+.capa p{font-size:19px;line-height:1.45;max-width:27ch}
+.lado{padding:clamp(28px,4.5vw,72px);display:grid;align-content:center;justify-items:center}
+.lado>*{width:100%;max-width:600px}
+h2{font-size:clamp(26px,2.6vw,34px);font-weight:800;letter-spacing:-.04em;line-height:1.1;text-wrap:balance}
+.mes{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}.mes h2::first-letter{text-transform:uppercase}
+.mes div{display:flex;gap:6px}
+.seta{width:46px;height:46px;border-radius:50%;border:1px solid #b99f78;background:none;display:grid;place-items:center}.seta svg{width:18px;fill:none;stroke:currentColor;stroke-width:2.4}
+.seta:disabled{opacity:.3;cursor:default}
+.gr{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
+.gr small{font-size:14px;font-weight:600;color:var(--marrom);padding-bottom:6px}
+.gr span,.gr button{height:clamp(44px,6vw,58px);display:grid;place-items:center;border-radius:14px;border:0;font-size:18px;font-variant-numeric:tabular-nums}
+.gr span{color:#a08a63}
+.gr button{background:#fff;font-weight:700}.gr button:hover{box-shadow:inset 0 0 0 2px var(--cafe)}
+.gr button[aria-pressed=true]{background:var(--laranja);box-shadow:none}
+.horas{margin-top:30px}.horas h3{font-size:19px;font-weight:700;letter-spacing:-.02em}
+.op{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 10px}
+.op button{flex:1 0 96px;min-height:56px;border-radius:14px;border:0;background:#fff;font-weight:700;font-size:19px;font-variant-numeric:tabular-nums}.op button:hover{box-shadow:inset 0 0 0 2px var(--cafe)}
+.nota{color:var(--marrom);font-size:15px}
+form{display:grid;gap:18px}
+label{display:grid;gap:6px;font-weight:700;font-size:16px}
+input{height:56px;border-radius:14px;border:1px solid #b99f78;background:#fff;padding:0 16px;font-size:18px;font-weight:500;width:100%}
+input[aria-invalid=true]{border:2px solid #a32408}
+.erro{color:#8f1f05;font-weight:600;font-size:16px}
+.vai{min-height:60px;border:0;border-radius:14px;background:var(--cafe);color:var(--manteiga);font-weight:700;font-size:18px;padding:0 24px;text-decoration:none;display:grid;place-items:center}.vai:hover{background:var(--bordo)}.vai:disabled{opacity:.65;cursor:progress}
+.volta{justify-self:start;border:0;background:none;padding:10px 0;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.quando{font-size:clamp(32px,4vw,50px);font-weight:800;letter-spacing:-.05em;line-height:1;text-wrap:balance;margin:0 0 8px}
+.passo{display:grid;gap:16px}
+.pote{position:absolute;left:-9999px}
+.espera .gr button{background:#f8ebc6;animation:p 1.1s infinite alternate}@keyframes p{to{opacity:.45}}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr);min-height:0}.capa{padding:26px 22px 30px;gap:12px}h1{margin-top:22px;font-size:clamp(42px,13vw,64px)}.capa p{font-size:17px;max-width:25ch}.capa .traco{height:112%;right:-9%;bottom:-24%}.lado{padding:28px 18px 48px}.gr{gap:5px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header class="capa">
+<svg class="traco" viewBox="0 -2 962 988" aria-hidden="true"><path fill-rule="evenodd" d="{TRACO}"/></svg>
+<div class="marca">PRYMA Academy</div>
+<h1>Marque seu encontro</h1>
+<p>60 minutos por vídeo com o Abner. O link chega no seu <span style="white-space:nowrap">e-mail</span>.</p>
+</header>
+<section class="lado" aria-live="polite">
+<div id="p1" class="espera"><div class="mes"><h2 id="mes">Vendo a agenda</h2><div><button class="seta" id="ant" type="button" aria-label="Mês anterior" disabled><svg viewBox="0 0 20 20"><path d="M12.500 4 6.500 10l6 6"/></svg></button><button class="seta" id="pro" type="button" aria-label="Próximo mês" disabled><svg viewBox="0 0 20 20"><path d="M7.500 4l6 6-6 6"/></svg></button></div></div><div class="gr" id="gr"></div><div class="horas" id="horas" hidden><h3 id="hd"></h3><div class="op" id="op"></div><p class="nota" id="fuso">Horário de Brasília</p></div></div>
+<div id="p2" class="passo" hidden><div><p class="quando" id="q2"></p><p class="nota">Horário de Brasília</p></div><form id="f" novalidate><label>Nome<input id="nome" autocomplete="name" maxlength="60" required></label><label>E-mail<input id="email" type="email" inputmode="email" autocomplete="email" maxlength="120" required></label><div class="pote" aria-hidden="true"><input id="site" tabindex="-1" autocomplete="off" aria-label="Deixe vazio"></div><p class="erro" id="erro" role="alert" hidden></p><button class="vai" id="vai">Marcar encontro</button></form><button class="volta" id="volta" type="button">Escolher outro horário</button></div>
+<div id="p3" class="passo" hidden><h2 id="ok" tabindex="-1">Encontro marcado</h2><p class="quando" id="q3"></p><p>O convite foi para <b id="para"></b>, com o link do vídeo. Se precisar mudar, avise o Abner.</p><a class="vai" id="meet" target="_blank" rel="noopener" hidden>Abrir o link do vídeo</a></div>
+<div id="p0" class="passo" hidden><h2 id="t0"></h2><p id="x0"></p><button class="vai" id="de" type="button">Tentar de novo</button></div>
+</section>
+</main>
+<script>
+const API='https://script.google.com/macros/s/AKfycbyyprNHfi921ktEzF0AWQWwLxLzAxRjcGBGVhouDx3fwL4LCvImhLYgmw5ETuIp0uY5/exec',$=i=>document.getElementById(i),Z='America/Sao_Paulo';
+let L=[],mes='',dia='',hora='';
+const f=(t,o)=>new Intl.DateTimeFormat('pt-BR',{timeZone:Z,...o}).format(new Date(t)),chave=t=>t.slice(0,10),h=t=>t.slice(11,13)+'h'+(t.slice(14,16)==='00'?'':t.slice(14,16));
+const extenso=t=>f(t,{weekday:'long',day:'numeric',month:'long'}).replace(/ de /g,' de '),cap=t=>t[0].toUpperCase()+t.slice(1);
+const mostra=p=>['p0','p1','p2','p3'].forEach(x=>$(x).hidden=x!==p);
+const el=(n,t)=>{const e=document.createElement(n);if(t!==undefined)e.textContent=t;return e};
+function grade(){
+ const[a,m]=mes.split('-').map(Number),g=$('gr'),D=new Set(L.map(chave)),n=new Date(Date.UTC(a,m,0)).getUTCDate(),v=new Date(Date.UTC(a,m-1,1)).getUTCDay(),M=[...new Set(L.map(t=>t.slice(0,7)))];
+ $('mes').textContent=f(mes+'-15T12:00:00Z',{month:'long'})+' de '+a;g.replaceChildren(...'DSTQQSS'.split('').map(x=>el('small',x)));
+ for(let i=0;i<v;i++)g.append(el('span',''));
+ for(let i=1;i<=n;i++){const k=mes+'-'+String(i).padStart(2,'0');if(!D.has(k)){g.append(el('span',i));continue}const b=el('button',i);b.type='button';b.setAttribute('aria-pressed',k===dia);b.setAttribute('aria-label',extenso(k+'T12:00:00Z'));b.onclick=()=>{dia=k;grade();horas();$('gr').querySelector('[aria-pressed=true]').focus()};g.append(b)}
+ $('ant').disabled=mes<=M[0];$('pro').disabled=mes>=M.at(-1)}
+function horas(){$('horas').hidden=!dia;if(!dia)return;$('hd').textContent=cap(extenso(dia+'T12:00:00Z'));$('op').replaceChildren(...L.filter(t=>chave(t)===dia).map(t=>{const b=el('button',h(t));b.type='button';b.onclick=()=>{hora=t;$('q2').textContent=cap(extenso(t))+', às '+h(t);$('erro').hidden=true;mostra('p2');scrollTo({top:$('p2').getBoundingClientRect().top+scrollY-24});$('nome').focus({preventScroll:true})};return b}))}
+function anda(n){const[a,m]=mes.split('-').map(Number);mes=new Date(Date.UTC(a,m-1+n,1)).toISOString().slice(0,7);dia=chave(L.find(t=>t.slice(0,7)===mes)||'');grade();horas()}
+$('ant').onclick=()=>anda(-1);$('pro').onclick=()=>anda(1);
+function avisa(t,x){$('t0').textContent=t;$('x0').textContent=x;mostra('p0')}
+async function carrega(){
+ mostra('p1');$('p1').className='espera';$('mes').textContent='Vendo a agenda';$('horas').hidden=true;$('ant').disabled=$('pro').disabled=true;
+ $('gr').replaceChildren(...'DSTQQSS'.split('').map(x=>el('small',x)),...Array.from({length:35},()=>{const b=el('button','');b.disabled=true;return b}));
+ try{const r=await(await fetch(API,{credentials:'omit'})).json();if(!Array.isArray(r.livres))throw 0;L=r.livres.sort();
+  if(!L.length)return avisa('Sem horário livre agora','Os próximos dias estão cheios. Fale com o Abner no WhatsApp.');
+  dia=chave(L[0]);mes=dia.slice(0,7);$('p1').className='';grade();horas();return true
+ }catch(e){avisa('A agenda não abriu','Confira a internet e tente de novo.')}}
+$('de').onclick=carrega;$('volta').onclick=()=>mostra('p1');
+$('f').onsubmit=async ev=>{ev.preventDefault();
+ const nome=$('nome').value.trim(),email=$('email').value.trim(),er=(t,i)=>{$('erro').textContent=t;$('erro').hidden=false;if(i){$(i).setAttribute('aria-invalid','true');$(i).focus()}};
+ ['nome','email'].forEach(i=>$(i).removeAttribute('aria-invalid'));$('erro').hidden=true;
+ if(nome.length<2)return er('Escreva o seu nome.','nome');if(!/^\S+@\S+\.\S+$/.test(email))return er('Confira o e-mail. É nele que o link chega.','email');
+ $('vai').disabled=true;$('vai').textContent='Marcando';
+ try{const r=await(await fetch(API,{method:'POST',credentials:'omit',body:JSON.stringify({inicio:hora,nome,email,site:$('site').value})})).json();
+  if(r.ok){$('q3').textContent=$('q2').textContent;$('para').textContent=email;if(/^https:\/\/meet\.google\.com\//.test(r.meet)){$('meet').href=r.meet;$('meet').hidden=false}mostra('p3');$('ok').focus()}
+  else if(r.erro==='ocupado'){if(await carrega()){$('hd').textContent='Esse horário acabou de ser ocupado. Escolha outro em '+extenso(dia+'T12:00:00Z')}}
+  else if(r.erro==='nome')er('Use só letras no nome.','nome');else if(r.erro==='email')er('Confira o e-mail. É nele que o link chega.','email');
+  else if(r.erro==='limite')er('Este e-mail já tem dois encontros marcados. Para trocar, fale com o Abner.');else throw 0
+ }catch(e){er('Não consegui confirmar. Veja se o convite chegou no seu e-mail antes de tentar de novo.')}
+ $('vai').disabled=false;$('vai').textContent='Marcar encontro'};
+if(Intl.DateTimeFormat().resolvedOptions().timeZone!==Z&&new Date().getTimezoneOffset()!==180)$('fuso').textContent='Horário de Brasília, diferente do seu fuso';
+['nome','email'].forEach(i=>$(i).oninput=()=>{$(i).removeAttribute('aria-invalid');$('erro').hidden=true});
+carrega();
+</script>
+</body>
+</html>
