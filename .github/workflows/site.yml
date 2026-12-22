@@ -1,0 +1,31 @@
+# Sobe um .zip neste repositório e o site é atualizado sozinho.
+name: Site
+on:
+  push:
+    branches: [main]
+    paths: ['*.zip']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pub.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - run: |
+          f=$(git diff --name-only --diff-filter=AM HEAD^ HEAD -- '*.zip' | tail -1)
+          [ -n "$f" ] || f=$(ls *.zip | tail -1)
+          mkdir _site && unzip -q "$f" -d _site && test -f _site/index.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: pub
+        uses: actions/deploy-pages@v4
