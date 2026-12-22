@@ -46,3 +46,21 @@ r("K.set(c,m);avisa(c)}", "const v=JSON.stringify([...m]);K.set(c,m);if(velho[c]
 r("let lendo=null;", "let velho={},lendo=null;")
 r("document.addEventListener('visibilitychange',", "window.PRYMA_RELE=()=>carrega().catch(()=>{});setInterval(()=>{if(!document.hidden&&dentro&&COLS&&!q('dialog[open]'))carrega().then(()=>window.PRYMA_BUSCA?.(true),()=>{})},6e4);\ndocument.addEventListener('visibilitychange',")
 open(S + '/site.js', 'w', encoding='utf-8').write(s)
+# reservas feitas pela página de agendamento
+s = ler(S + '/painel.js')
+r("'agenda','pedido'],S={}", "'agenda','pedido','reservas'],S={}")
+r("const novas=()=>", r"""const LAG='https://contatoabnersns.github.io/pryma/agendar/';
+const reservas=()=>{const L=[...S.reservas].filter(x=>x.data>=hoje()).sort((a,b)=>(a.data+a.hora).localeCompare(b.data+b.hora));return L.length?`<section class="card"><h2>Marcaram pelo link</h2><p class="mut sm" style="margin-top:4px">Ainda não têm ficha. Ao cadastrar com este e-mail, o encontro vai para a ficha em até 5 minutos.</p><div style="margin-top:12px">${L.map(x=>`<div class="li" style="flex-wrap:wrap"><span class="dia">${dt(x.data).getDate()}<small>${esc(fd(x.data,{month:'short'}))}</small></span><span style="flex:1 1 180px"><b>${esc(x.nome)}</b><br><span class="mut sm">${esc(x.hora)}, ${esc(x.email)}</span></span>${String(x.meet||'').startsWith('https://meet.google.com/')?lk(x.meet,'Entrar no Meet'):''}<button class="btn" data-cadr="${esc(x.id)}">Cadastrar</button></div>`).join('')}</div></section>`:''};
+const novas=()=>""")
+r('<section class="card"><h2>Próximos encontros</h2>', '<section class="card"><div class="row sp"><h2>Próximos encontros</h2><div class="row"><a class="lnk" style="display:inline-flex;align-items:center;color:inherit" id="lkag" target="_blank" rel="noopener" href="${LAG}">Abrir agendamento</a><button class="btn" data-lag="1">Copiar link</button></div></div>')
+r("</div></section></div>${faixa()}</div>`}", "</div></section></div>${reservas()}${faixa()}</div>`}")
+r("if(z.cs)return copiar(", "if(z.lag)return copiar(LAG,'lkag');if(z.cadr){const x=get('reservas',z.cadr);return abre('mentorado',{},{nome:x.nome,email:x.email,inicio:hoje()})}if(z.cs)return copiar(")
+open(S + '/painel.js', 'w', encoding='utf-8').write(s)
+# página pública de agendamento, com a trava de script calculada aqui
+import base64, hashlib
+h = ler(aqui + '/agendar.html')
+js = re.search(r'<script>(.*?)</script>', h, re.S).group(1)
+h = h.replace('{TRAVA}', base64.b64encode(hashlib.sha256(js.encode()).digest()).decode())
+h = h.replace('{TRACO}', re.search(r' d="([^"]+)"', ler(S + '/icone.svg')).group(1))
+os.makedirs(S + '/agendar', exist_ok=True)
+open(S + '/agendar/index.html', 'w', encoding='utf-8').write(h)
